@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7562b5">
+<title>Progress — Suivi personnel</title>
+<style>
+:root{--ink:#252238;--muted:#77738a;--line:#e9e6f0;--paper:#fff;--bg:#f7f6fb;--purple:#7562b5;--purple2:#eeeafb;--green:#dff3e6;--greenInk:#17683a;--red:#fde4e4;--redInk:#a52d35;--amber:#fff2d6;--shadow:0 12px 35px rgba(48,38,83,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:28px 30px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;box-shadow:0 7px 16px #7562b544}
+h1{font-size:21px;letter-spacing:-.5px;margin:0}.subtitle{color:var(--muted);font-size:12px;margin-top:2px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 13px;font-weight:600}.btn:hover{border-color:#b9afd9;background:#fcfbff}.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}.btn.ghost{background:transparent}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow:auto}
+.tab{padding:11px 15px;color:var(--muted);border:0;background:transparent;border-bottom:2px solid transparent;font-weight:650;white-space:nowrap}.tab.active{color:var(--purple);border-color:var(--purple)}
+.page{display:none}.page.active{display:block}
+.topline{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:17px;flex-wrap:wrap}
+h2{font-size:19px;letter-spacing:-.35px;margin:0 0 3px}.hint{color:var(--muted);font-size:12px}
+.month-nav{display:flex;align-items:center;gap:8px}.month-nav strong{min-width:145px;text-align:center;text-transform:capitalize;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:19px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}
+.card-label{font-size:12px;color:var(--muted);font-weight:600}.card-value{font-size:27px;font-weight:750;letter-spacing:-1px;margin-top:6px}.card-note{font-size:11px;color:var(--muted);margin-top:4px}
+.card-value.purple{color:var(--purple)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow);margin-bottom:17px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.panel h3{margin:0;font-size:14px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}.dot.good{background:#58b77b}.dot.bad{background:#e47b80}.dot.pending{background:#e9e6f0}
+.chart{height:170px;width:100%;display:block}.chart-empty{height:170px;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:850px}
+th,td{border-right:1px solid #f0eef4;border-bottom:1px solid #f0eef4;padding:7px 5px;text-align:center;font-size:11px}
+th{background:#faf9fc;color:var(--muted);font-weight:700;position:sticky;top:0;z-index:2}
+th:first-child,td:first-child{position:sticky;left:0;background:#fff;z-index:3;text-align:left;min-width:190px;padding-left:13px}
+th:first-child{background:#faf9fc;z-index:4}
+td:last-child,th:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+.dayhead{min-width:37px}.dayhead .weekday{font-size:9px;text-transform:uppercase}.dayhead .daynum{font-size:12px;color:var(--ink)}
+.dayhead.today{background:#f0edfa;color:var(--purple)}
+.goal-name{font-weight:650;color:var(--ink);font-size:11px}.goal-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.status{width:28px;height:27px;border:1px solid #e8e5ee;background:#faf9fc;border-radius:7px;color:#a6a1b2;font-weight:750;padding:0;line-height:1}
+.status:hover{border-color:#aa9dd3;transform:translateY(-1px)}
+.status.good{background:var(--green);border-color:#c3e8d0;color:var(--greenInk)}
+.status.bad{background:var(--red);border-color:#f5caca;color:var(--redInk)}
+.status.future{opacity:.25;cursor:not-allowed}
+.status:disabled{cursor:not-allowed}
+.section-row td{background:#f7f5fb;color:var(--purple);font-weight:750;text-align:left;padding:9px 13px;letter-spacing:.2px}
+.total-row td{background:#faf9fc;font-weight:750}
+.score-pill{display:inline-block;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:750;min-width:27px}
+.score-pill.good{background:var(--green);color:var(--greenInk)}.score-pill.bad{background:var(--red);color:var(--redInk)}.score-pill.pending{background:#f0eef4;color:#898497}
+.week-cell{min-width:95px;background:#fcfbfe}
+.stepper{display:flex;align-items:center;justify-content:center;gap:5px}.stepper button{border:1px solid var(--line);background:white;border-radius:6px;width:22px;height:22px;padding:0;color:var(--purple);font-weight:800}.stepper span{font-weight:700;min-width:26px}
+.week-result{margin-top:4px}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+.goal-list{display:grid;gap:9px}.goal-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:11px;padding:11px 12px}.goal-item strong{font-size:12px}.goal-item small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.goal-actions{display:flex;gap:6px}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:9px;align-items:end}
+.field label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:white;color:var(--ink);min-width:0}
+.small-note{font-size:11px;color:var(--muted);margin-top:10px}
+.history-list{display:grid;gap:8px}.history-item{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#211b35aa;z-index:20;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{width:min(440px,100%);background:#fff;border-radius:17px;padding:20px;box-shadow:0 25px 70px #17112655}.modal h3{margin:0 0 4px}.modal p{color:var(--muted);font-size:12px;margin:0 0 14px}.modal-list{display:grid;gap:7px;margin:14px 0}.modal-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 10px;background:#faf9fc;border-radius:9px;font-size:12px}.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#29243b;color:white;padding:10px 15px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1}
+footer{color:var(--muted);font-size:10px;text-align:center;margin-top:24px}
+@media(max-width:850px){.app{padding:18px 13px 40px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}.form-grid .field:first-child{grid-column:1/-1}header{align-items:flex-start}.header-actions .btn{padding:8px 9px}}
+@media(max-width:480px){.cards{gap:8px}.card{padding:12px}.card-value{font-size:23px}.brand h1{font-size:18px}.header-actions{max-width:145px}.topline{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">P</div><div><h1>Progress</h1><div class="subtitle">Un jour après l'autre.</div></div></div>
+  <div class="header-actions">
+    <button class="btn" id="exportBtn">Exporter</button>
+    <button class="btn" id="importBtn">Importer</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button class="btn primary" id="todayBtn">Aujourd'hui</button>
+  </div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-page="dashboard">Vue d'ensemble</button>
+  <button class="tab" data-page="tracking">Suivi mensuel</button>
+  <button class="tab" data-page="goals">Mes objectifs</button>
+  <button class="tab" data-page="history">Historique</button>
+</nav>
+
+<section class="page active" id="dashboard">
+  <div class="topline">
+    <div><h2>Vue d'ensemble</h2><div class="hint">Tes résultats, sans approximation.</div></div>
+    <div class="month-nav"><button class="btn" id="prevDash">‹</button><strong id="dashMonth"></strong><button class="btn" id="nextDash">›</button></div>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="card-label">Score du mois</div><div class="card-value purple" id="monthScore">0</div><div class="card-note" id="monthScoreNote">Points enregistrés</div></div>
+    <div class="card"><div class="card-label">Moyenne quotidienne</div><div class="card-value" id="dailyAvg">—</div><div class="card-note">Sur les journées évaluées</div></div>
+    <div class="card"><div class="card-label">Taux de réussite</div><div class="card-value" id="successRate">—</div><div class="card-note" id="successNote">Objectifs évalués</div></div>
+    <div class="card"><div class="card-label">Jours renseignés</div><div class="card-value" id="daysDone">0</div><div class="card-note" id="daysNote">Sur le mois</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Évolution du score quotidien</h3><div class="legend"><span><i class="dot good"></i>Positif</span><span><i class="dot bad"></i>Négatif</span></div></div>
+    <div id="chartArea"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Résultats par semaine</h3><span class="hint">Objectifs quotidiens + hebdomadaires</span></div>
+    <div class="table-wrap"><table id="weeklySummary"></table></div>
+  </div>
+</section>
+
+<section class="page" id="tracking">
+  <div class="topline">
+    <div><h2>Suivi mensuel</h2><div class="hint">Clique sur une case pour passer de neutre à réussi, puis échoué.</div></div>
+    <div class="month-nav"><button class="btn" id="prevTrack">‹</button><strong id="trackMonth"></strong><button class="btn" id="nextTrack">›</button></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Grille de suivi</h3><div class="legend"><span><i class="dot good"></i>+1 réussi</span><span><i class="dot bad"></i>-1 échoué</span><span><i class="dot pending"></i>En attente</span></div></div>
+    <div class="table-wrap" id="gridWrap"></div>
+    <div class="small-note">Les cases vides ne sont pas encore notées. Pour obtenir -1, clique une deuxième fois après le vert. Les jours futurs ne sont pas modifiables. Clique sur le score d'une journée pour voir son détail.</div>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="card-label">Score quotidien du mois</div><div class="card-value purple" id="dailyMonthScore">0</div><div class="card-note">Somme des journées évaluées</div></div>
+    <div class="card"><div class="card-label">Score hebdomadaire</div><div class="card-value" id="weeklyMonthScore">0</div><div class="card-note">Objectifs hebdomadaires évalués</div></div>
+    <div class="card"><div class="card-label">Score cumulé</div><div class="card-value" id="cumulativeScore">0</div><div class="card-note">Depuis le début du suivi</div></div>
+    <div class="card"><div class="card-label">Moyenne hebdomadaire</div><div class="card-value" id="weeklyAverage">—</div><div class="card-note">Sur les semaines évaluées</div></div>
+  </div>
+</section>
+
+<section class="page" id="goals">
+  <div class="topline"><div><h2>Mes objectifs</h2><div class="hint">Liste fixe pour le mois sélectionné. Prépare tes objectifs avant de commencer.</div></div></div>
+  <div class="panel">
+    <div class="panel-head"><h3>Objectifs quotidiens</h3><span class="hint" id="dailyCount"></span></div>
+    <div class="goal-list" id="dailyGoals"></div>
+    <div class="small-note">Chaque objectif quotidien rapporte +1 s'il est atteint, sinon -1 une fois évalué.</div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Objectifs hebdomadaires</h3><span class="hint" id="weeklyCount"></span></div>
+    <div class="goal-list" id="weeklyGoals"></div>
+    <div class="small-note">Tu renseignes le nombre de réalisations de la semaine. À la fin de la semaine : +1 si la cible est atteinte, -1 sinon.</div>
+  </div>
+  <div class="panel">
+    <h3 style="margin:0 0 13px">Ajouter un objectif</h3>
+    <form id="goalForm" class="form-grid">
+      <div class="field"><label for="goalName">Nom de l'objectif</label><input id="goalName" maxlength="70" placeholder="Ex. Lire 20 minutes" required></div>
+      <div class="field"><label for="goalType">Fréquence</label><select id="goalType"><option value="daily">Quotidienne</option><option value="weekly">Hebdomadaire</option></select></div>
+      <div class="field" id="targetField" style="display:none"><label for="goalTarget">Cible par semaine</label><input id="goalTarget" type="number" min="1" max="14" value="3"></div>
+      <button class="btn primary" type="submit">Ajouter</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3 style="margin:0 0 7px">Période sélectionnée</h3>
+    <div class="hint" id="goalMonth"></div>
+    <div class="small-note">Les objectifs sont enregistrés séparément pour chaque mois. Modifier cette liste n'efface pas les résultats déjà saisis.</div>
+  </div>
+</section>
+
+<section class="page" id="history">
+  <div class="topline"><div><h2>Historique</h2><div class="hint">Les mois précédents restent consultables sur cet appareil.</div></div></div>
+  <div class="panel"><div class="panel-head"><h3>Mois enregistrés</h3><button class="btn" id="historyExport">Exporter mes données</button></div><div class="history-list" id="historyList"></div></div>
+</section>
+<footer>Progress · Données conservées dans ce navigateur. Pense à exporter régulièrement une sauvegarde JSON.</footer>
+</div>
+
+<div class="modal-backdrop" id="dayModal"><div class="modal"><h3 id="modalTitle">Détail de la journée</h3><p id="modalSubtitle"></p><div class="modal-list" id="modalList"></div><div class="modal-footer"><button class="btn" id="closeModal">Fermer</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const today = new Date(); today.setHours(0,0,0,0);
+const keyOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+const dateKey = d => `${keyOf(d)}-${String(d.getDate()).padStart(2,'0')}`;
+const parseKey = s => {const [y,m]=s.split('-').map(Number);return new Date(y,m-1,1)};
+const monthName = d => d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+const uid = () => Math.random().toString(36).slice(2,10);
+let selected = new Date(today.getFullYear(),today.getMonth(),1);
+let state = load();
+let toastTimer;
+
+function defaultMonth(){
+ return {goals:[
+  {id:'sleep',name:'Dormir à 21h30',type:'daily'},
+  {id:'study',name:'2 heures de révision',type:'daily'},
+  {id:'sport',name:'Sport',type:'weekly',target:3}
+ ],days:{},weeks:{}};
+}
+function load(){
+ try{const x=JSON.parse(localStorage.getItem('progress-v1'));if(x&&x.months)return x;}catch(e){}
+ return {months:{[keyOf(today)]:defaultMonth()},created:keyOf(today)};
+}
+function save(){localStorage.setItem('progress-v1',JSON.stringify(state));}
+function monthData(k=keyOf(selected)){if(!state.months[k])state.months[k]=defaultMonth();return state.months[k]}
+function daysInMonth(d){return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}
+function dateAt(day){return new Date(selected.getFullYear(),selected.getMonth(),day)}
+function isFuture(d){return d>today}
+function mondayOf(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function sundayOf(d){const x=mondayOf(d);x.setDate(x.getDate()+6);return x}
+function weekKey(d){return dateKey(mondayOf(d))}
+function weeksForMonth(d){
+ const count=daysInMonth(d), groups=[];
+ for(let day=1;day<=count;day++){const date=dateAt(day),k=weekKey(date);let g=groups.find(x=>x.key===k);if(!g){const mon=mondayOf(date),sun=sundayOf(date);g={key:k,start:mon,end:sun,days:[]};groups.push(g)}g.days.push(date)}
+ return groups;
+}
+function ensureDay(data,k){if(!data.days[k])data.days[k]={};return data.days[k]}
+function ensureWeek(data,k){if(!data.weeks[k])data.weeks[k]={};return data.weeks[k]}
+function status(data,day,goalId){return (data.days[dateKey(day)]||{})[goalId]||'pending'}
+function cycleStatus(data,day,goalId){
+ if(isFuture(day))return;
+ const rec=ensureDay(data,dateKey(day)),cur=rec[goalId]||'pending';
+ rec[goalId]=cur==='pending'?'good':cur==='good'?'bad':'pending';
+ save();render();
+}
+function dailyScore(data,day){
+ let score=0,done=0,total=0;
+ data.goals.filter(g=>g.type==='daily').forEach(g=>{const s=status(data,day,g.id);if(s!=='pending'){score+=s==='good'?1:-1;done++;}total++});
+ return {score,done,total};
+}
+function weekCount(data,goal,week){return Number(((data.weeks[week.key]||{})[goal.id])||0)}
+function weekResult(data,goal,week){
+ const count=weekCount(data,goal,week);
+ if(count>=goal.target)return 'good';
+ if(week.end<=today)return 'bad';
+ return 'pending';
+}
+function weekScore(data,week){
+ let score=0,done=0,total=0;
+ data.goals.filter(g=>g.type==='weekly').forEach(g=>{const r=weekResult(data,g,week);if(r!=='pending'){score+=r==='good'?1:-1;done++;}total++});
+ return {score,done,total};
+}
+function allMonthMetrics(d){
+ const data=monthData(keyOf(d)),days=daysInMonth(d),weeks=weeksForMonth(d);
+ let dScore=0,dDone=0,dTotal=0,positive=0,negative=0,daysTouched=0,daysEvaluated=0,wScore=0,wDone=0,wTotal=0;
+ for(let i=1;i<=days;i++){const day=new Date(d.getFullYear(),d.getMonth(),i),r=dailyScore(data,day);dScore+=r.score;dDone+=r.done;dTotal+=r.total;if(r.done>0)daysTouched++;if(r.total>0&&r.done===r.total)daysEvaluated++;Object.values(data.days[dateKey(day)]||{}).forEach(s=>{if(s==='good')positive++;if(s==='bad')negative++;});}
+ weeks.forEach(w=>{const r=weekScore(data,w);wScore+=r.score;wDone+=r.done;wTotal+=r.total;});
+ return {data,dScore,wScore,total:dScore+wScore,dDone,dTotal,wDone,wTotal,positive,negative,daysTouched,daysEvaluated,weeks};
+}
+function cumulativeScore(){
+ let total=0;Object.keys(state.months).sort().forEach(k=>{const d=parseKey(k),m=allMonthMetrics(d);total+=m.total});return total;
+}
+function fmtScore(n){return n>0?`+${n}`:String(n)}
+function scoreBadge(n,done,total){
+ if(!done)return '<span class="score-pill pending">—</span>';
+ return `<span class="score-pill ${n>=0?'good':'bad'}">${fmtScore(n)}</span>`;
+}
+function setPage(name){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));
+ if(name==='dashboard')renderDashboard();if(name==='tracking')renderGrid();if(name==='goals')renderGoals();if(name==='history')renderHistory();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+function shiftMonth(delta){selected=new Date(selected.getFullYear(),selected.getMonth()+delta,1);monthData();save();render();}
+['prevDash','prevTrack'].forEach(id=>$(id).onclick=()=>shiftMonth(-1));
+['nextDash','nextTrack'].forEach(id=>$(id).onclick=()=>shiftMonth(1));
+$('todayBtn').onclick=()=>{selected=new Date(today.getFullYear(),today.getMonth(),1);setPage('tracking');render()};
+function render(){renderDashboard();renderGrid();renderGoals();renderHistory();}
+function renderDashboard(){
+ const k=keyOf(selected),m=allMonthMetrics(selected),dScore=m.total;
+ $('dashMonth').textContent=monthName(selected);$('monthScore').textContent=fmtScore(dScore);
+ $('monthScoreNote').textContent=`${m.dDone+m.wDone} objectifs évalués · ${m.positive} réussites / ${m.negative} échecs`;
+ $('dailyAvg').textContent=m.daysTouched?fmtScore((m.dScore/Math.max(1,m.daysTouched)).toFixed(1)):'—';
+ const evaluated=m.dDone+m.wDone,rate=evaluated?Math.round((m.positive+m.wDone /* weekly wins not calculated here */)/Math.max(1,evaluated)*100):null;
+ // Exact rate uses positive daily + positive weekly outcomes.
+ let wins=m.positive;
+ m.weeks.forEach(w=>m.data.goals.filter(g=>g.type==='weekly').forEach(g=>{if(weekResult(m.data,g,w)==='good')wins++}));
+ $('successRate').textContent=rate===null?'—':`${Math.round(wins/evaluated*100)}%`;
+ $('successNote').textContent=`${evaluated} objectifs évalués`;
+ $('daysDone').textContent=m.daysTouched;$('daysNote').textContent=`Sur ${daysInMonth(selected)} jours`;
+ const vals=[];for(let i=1;i<=daysInMonth(selected);i++){const date=new Date(selected.getFullYear(),selected.getMonth(),i),r=dailyScore(m.data,date);vals.push({day:i,score:r.score,done:r.done})}
+ drawChart(vals);
+ $('weeklySummary').innerHTML=`<thead><tr><th>Semaine</th><th>Objectifs quotidiens</th><th>Objectifs hebdomadaires</th><th>Total</th></tr></thead><tbody>${m.weeks.map((w,i)=>{let ds=0,dd=0;w.days.forEach(day=>{const r=dailyScore(m.data,day);ds+=r.score;dd+=r.done});const wr=weekScore(m.data,w);return `<tr><td style="text-align:left;padding-left:12px">Semaine ${i+1}<div class="goal-sub">${w.start.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})} – ${w.end.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})}</div></td><td>${scoreBadge(ds,dd,0)}</td><td>${scoreBadge(wr.score,wr.done,wr.total)}</td><td>${scoreBadge(ds+wr.score,dd+wr.done,0)}</td></tr>`}).join('')}</tbody>`;
+}
+function drawChart(vals){
+ const area=$('chartArea'),w=900,h=170,pad=24,mid=82,max=Math.max(2,...vals.map(v=>Math.abs(v.score)));
+ const step=(w-pad*2)/Math.max(1,vals.length);
+ let svg=`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Graphique du score quotidien"><line x1="${pad}" y1="${mid}" x2="${w-pad}" y2="${mid}" stroke="#dedbe7" stroke-width="1"/>`;
+ vals.forEach((v,i)=>{const x=pad+i*step+step*.18,bw=Math.max(4,step*.62),bh=v.done?Math.max(3,Math.abs(v.score)/max*52):2,y=v.score>=0?mid-bh:mid;const color=!v.done?'#e8e5ee':v.score>=0?'#64b985':'#df8186';svg+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="${color}"><title>${v.day} : ${v.done?fmtScore(v.score):'non renseigné'}</title></rect><text x="${x+bw/2}" y="154" text-anchor="middle" fill="#9691a4" font-size="10">${v.day}</text>`});
+ svg+=`<text x="4" y="${mid-5}" fill="#aaa5b5" font-size="9">0</text></svg>`;
+ area.innerHTML=svg;
+}
+function renderGrid(){
+ const data=monthData(),days=daysInMonth(selected),weeks=weeksForMonth(selected);
+ $('trackMonth').textContent=monthName(selected);
+ const daily=data.goals.filter(g=>g.type==='daily'),weekly=data.goals.filter(g=>g.type==='weekly');
+ let html='<table><thead><tr><th>Objectifs</th>';
+ for(let i=1;i<=days;i++){const d=dateAt(i),wd=d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','');html+=`<th class="dayhead ${dateKey(d)===dateKey(today)?'today':''}"><div class="weekday">${wd}</div><div class="daynum">${i}</div></th>`}
+ html+='<th>Total</th></tr></thead><tbody>';
+ if(daily.length){html+='<tr class="section-row"><td colspan="'+(days+2)+'">QUOTIDIEN</td></tr>';
+ daily.forEach(g=>{html+=`<tr><td><div class="goal-name">${esc(g.name)}</div><div class="goal-sub">Chaque jour · ±1 point</div></td>`;
+ for(let i=1;i<=days;i++){const d=dateAt(i),s=status(data,d,g.id);html+=`<td><button class="status ${s==='good'?'good':s==='bad'?'bad':''} ${isFuture(d)?'future':''}" data-day="${dateKey(d)}" data-goal="${g.id}" ${isFuture(d)?'disabled':''} title="${s==='good'?'Réussi':s==='bad'?'Échoué':'Non renseigné'}">${s==='good'?'✓':s==='bad'?'−':'·'}</button></td>`}
+ let score=0,done=0;for(let i=1;i<=days;i++){const s=status(data,dateAt(i),g.id);if(s!=='pending'){score+=s==='good'?1:-1;done++}}
+ html+=`<td>${scoreBadge(score,done,0)}</td></tr>`});
+ }
+ if(weekly.length){html+='<tr class="section-row"><td colspan="'+(days+2)+'">HEBDOMADAIRE · OBJECTIFS PAR SEMAINE</td></tr>';
+ weekly.forEach(g=>{html+=`<tr><td><div class="goal-name">${esc(g.name)}</div><div class="goal-sub">Cible : ${g.target} fois / semaine</div></td>`;
+ weeks.forEach(w=>{const count=weekCount(data,g,w),result=weekResult(data,g,w),width=w.days.length;html+=`<td class="week-cell" colspan="${width}"><div class="stepper"><button data-week="${w.key}" data-goal="${g.id}" data-delta="-1" aria-label="Diminuer">−</button><span>${count}/${g.target}</span><button data-week="${w.key}" data-goal="${g.id}" data-delta="1" aria-label="Augmenter" ${w.start>today?'disabled':''}>+</button></div><div class="week-result">${result==='pending'?'<span class="score-pill pending">En cours</span>':`<span class="score-pill ${result}">${result==='good'?'+1':'-1'}</span>`}</div></td>`});
+ let s=0,n=0;weeks.forEach(w=>{const r=weekResult(data,g,w);if(r!=='pending'){s+=r==='good'?1:-1;n++}});html+=`<td>${scoreBadge(s,n,0)}</td></tr>`});
+ }
+ html+=`<tr class="total-row"><td>Score quotidien</td>`;
+ for(let i=1;i<=days;i++){const r=dailyScore(data,dateAt(i));html+=`<td><button class="score-pill ${r.done?'':'pending'}" data-detail="${dateKey(dateAt(i))}" style="border:0;cursor:pointer">${r.done?fmtScore(r.score):'—'}</button></td>`}
+ let dTotal=0,dDone=0;for(let i=1;i<=days;i++){const r=dailyScore(data,dateAt(i));dTotal+=r.score;dDone+=r.done}html+=`<td>${scoreBadge(dTotal,dDone,0)}</td></tr>`;
+ html+='</tbody></table>';$('gridWrap').innerHTML=html;
+ $('gridWrap').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>cycleStatus(data,new Date(...b.dataset.day.split('-').map((v,i)=>i===1?Number(v)-1:Number(v))),b.dataset.goal));
+ $('gridWrap').querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{const {week,goal,delta}=b.dataset;const g=data.goals.find(x=>x.id===goal);const rec=ensureWeek(data,week);rec[goal]=Math.max(0,Math.min(14,(Number(rec[goal])||0)+Number(delta)));save();render()});
+ $('gridWrap').querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>showDay(b.dataset.detail));
+ const m=allMonthMetrics(selected);
+ $('dailyMonthScore').textContent=fmtScore(m.dScore);$('weeklyMonthScore').textContent=fmtScore(m.wScore);$('cumulativeScore').textContent=fmtScore(cumulativeScore());
+ const evaluatedWeeks=m.weeks.filter(w=>weekScore(m.data,w).done>0);$('weeklyAverage').textContent=evaluatedWeeks.length?fmtScore((evaluatedWeeks.reduce((a,w)=>a+weekScore(m.data,w).score,0)/evaluatedWeeks.length).toFixed(1)):'—';
+}
+function showDay(k){
+ const [y,m,d]=k.split('-').map(Number),date=new Date(y,m-1,d),data=monthData(keyOf(date)),r=dailyScore(data,date);
+ $('modalTitle').textContent=date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ $('modalSubtitle').textContent=r.done===r.total&&r.total?`Score : ${fmtScore(r.score)} · journée entièrement renseignée`:`Score actuel : ${fmtScore(r.score)} · ${r.done}/${r.total} objectifs renseignés`;
+ $('modalList').innerHTML=data.goals.filter(g=>g.type==='daily').map(g=>{const s=status(data,date,g.id);return `<div class="modal-row"><span>${esc(g.name)}</span><strong style="color:${s==='good'?'#17683a':s==='bad'?'#a52d35':'#898497'}">${s==='good'?'+1':s==='bad'?'-1':'En attente'}</strong></div>`}).join('')||'<div class="empty">Aucun objectif quotidien.</div>';
+ $('dayModal').classList.add('show');
+}
+$('closeModal').onclick=()=>$('dayModal').classList.remove('show');
+$('dayModal').onclick=e=>{if(e.target===$('dayModal'))$('dayModal').classList.remove('show')};
+function renderGoals(){
+ const data=monthData();$('goalMonth').textContent=monthName(selected);
+ const renderList=(type,id,countId)=>{const goals=data.goals.filter(g=>g.type===type);$(countId).textContent=`${goals.length} objectif(s)`;$(id).innerHTML=goals.map(g=>`<div class="goal-item"><div><strong>${esc(g.name)}</strong><small>${type==='daily'?'Quotidien':`Hebdomadaire · cible ${g.target} fois`}</small></div><div class="goal-actions"><button class="icon-btn" data-edit="${g.id}" title="Modifier">Modifier</button><button class="icon-btn" data-delete="${g.id}" title="Supprimer">Supprimer</button></div></div>`).join('')||'<div class="empty">Aucun objectif dans cette catégorie.</div>'};
+ renderList('daily','dailyGoals','dailyCount');renderList('weekly','weeklyGoals','weeklyCount');
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer cet objectif du mois ? Les résultats déjà saisis pour cet objectif seront également supprimés.')){const id=b.dataset.delete;data.goals=data.goals.filter(g=>g.id!==id);Object.values(data.days).forEach(x=>delete x[id]);Object.values(data.weeks).forEach(x=>delete x[id]);save();render()}});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const g=data.goals.find(x=>x.id===b.dataset.edit);const name=prompt('Nom de l’objectif :',g.name);if(name===null)return;if(!name.trim())return alert('Le nom ne peut pas être vide.');g.name=name.trim();if(g.type==='weekly'){const n=Number(prompt('Nombre de fois par semaine :',g.target));if(Number.isFinite(n)&&n>=1&&n<=14)g.target=Math.round(n)}save();render()});
+}
+$('goalType').onchange=()=>{$('targetField').style.display=$('goalType').value==='weekly'?'block':'none'};
+$('goalForm').onsubmit=e=>{e.preventDefault();const name=$('goalName').value.trim(),type=$('goalType').value;if(!name)return;const goal={id:uid(),name,type};if(type==='weekly')goal.target=Math.max(1,Math.min(14,Number($('goalTarget').value)||3));monthData().goals.push(goal);$('goalName').value='';save();render();toast('Objectif ajouté au mois.')};
+function renderHistory(){
+ const keys=Object.keys(state.months).sort().reverse();
+ $('historyList').innerHTML=keys.map(k=>{const d=parseKey(k),m=allMonthMetrics(d);return `<div class="history-item"><div><strong style="text-transform:capitalize">${monthName(d)}</strong><div class="goal-sub">${m.dDone+m.wDone} objectifs évalués · ${m.daysTouched} jours renseignés</div></div><div style="display:flex;align-items:center;gap:9px"><strong>${fmtScore(m.total)} pts</strong><button class="icon-btn" data-openmonth="${k}">Ouvrir</button></div></div>`}).join('')||'<div class="empty">Aucun mois enregistré.</div>';
+ document.querySelectorAll('[data-openmonth]').forEach(b=>b.onclick=()=>{selected=parseKey(b.dataset.openmonth);setPage('tracking')});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='progress-sauvegarde.json';a.click();URL.revokeObjectURL(url);toast('Sauvegarde exportée.')}
+$('exportBtn').onclick=exportData;$('historyExport').onclick=exportData;
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.months||typeof x.months!=='object')throw new Error();if(confirm('Importer cette sauvegarde remplacera les données présentes dans ce navigateur. Continuer ?')){state=x;save();render();toast('Sauvegarde importée.')}}catch(err){alert('Fichier invalide : sélectionne une sauvegarde Progress au format JSON.')}e.target.value=''};
+monthData();save();render();
+})();
+</script>
+</body>
+</html>
